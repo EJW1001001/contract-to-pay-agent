@@ -1,8 +1,8 @@
 # Agentic Contract-to-Pay (case study)
 
-An LLM agent that checks invoices against contracts and routes the result to automatic resolution, human approval or investigation. A team proof of concept built on Workato during an internship.
+An LLM agent that checks invoices against contracts and routes the result to automatic resolution, human approval or investigation. A team proof of concept I worked on during an internship, built on a low-code integration platform.
 
-> This is a case study, not source code. The solution is made of low-code recipes inside the private workspace, so no recipes, data, identifiers or client information are published.
+> This is a case study, not source code. The solution lives as low-code automations inside a private workspace, so no automations, data, identifiers, system names or client information are published. The pattern below is generic and can be rebuilt on any integration platform with an LLM agent step.
 
 ## Design principle
 
@@ -14,25 +14,25 @@ The LLM chooses what to investigate. It never owns money, thresholds or approval
 flowchart LR
   R[Request] --> A[LLM agent]
   A --> S1[Read contract<br/>document extraction]
-  A --> S2[Invoice and order evidence<br/>SAP-style OData]
+  A --> S2[Invoice and order evidence<br/>ERP OData API]
   A --> S3[Historical evidence<br/>SQL warehouse]
   S1 & S2 & S3 --> D[Assess resolution]
   D --> T{Route}
   T -- automatic --> X[Execute and verify<br/>idempotent]
-  T -- approval --> H[Slack Approve / Reject] --> X
+  T -- approval --> H[Chat Approve / Reject] --> X
   T -- unclear --> I[Human investigation]
 ```
 
-A second flow turns a contract clause into a business rule: extract, normalize with an LLM, check governance policy, ask a human in Slack, and publish the rule only after approval, traceable to its source text.
+A second flow turns a contract clause into a business rule: extract, normalize with an LLM, check governance policy, ask a human in a chat approval, and publish the rule only after approval, traceable to its source text.
 
 ## Technologies
 
-Workato (agent, recipes, skills, Python steps, Data Tables), SQL warehouse, ERP OData (emulator), document extraction, an LLM for clause normalization (temperature 0, JSON output), Slack.
+A low-code integration platform (Workato: agent, skills, Python steps, data tables), a SQL data warehouse, an ERP OData API (emulator), document extraction, an LLM for clause normalization (temperature 0, JSON output), a team-chat app for approvals.
 
 ## My contribution
 
 - **Historical compliance evidence skill:** read-only, parameterized SQL, explicit statuses (verified, stale, not found, ambiguous, unavailable) so the agent does not have to guess.
-- **Human approval in Slack:** approve and reject buttons, an approver allow-list and protection against double decisions.
+- **Human approval in chat:** approve and reject buttons, an approver allow-list and protection against double decisions.
 - **Clause-to-rule chain:** candidate rule, approval request, callback and publication.
 - **Testing and integration:** synthetic contracts, mocked test cases, a guard for pending contract amendments, and end-to-end tests through the agent.
 
